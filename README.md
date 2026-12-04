@@ -19,3 +19,23 @@ connections are cached. With LocalStack running and the bucket created, run:
 ```powershell
 python demo.py
 ```
+
+If prediction reports `NoSuchBucket`, the configured LocalStack account is missing
+the bucket. An empty bucket also needs the trained `model.pkl` before prediction
+can work. Restore an existing training artifact using the app's `.env` credentials:
+
+```powershell
+python restore_localstack_model.py artifact/12_03_2026_14_41_41/model_trainer/trained_model/model.pkl
+python app.py
+```
+
+Choose the saved training artifact you want to serve. This command only writes to
+a loopback endpoint, creates the bucket if missing, and leaves an existing model
+untouched. It does not retrain the model. Run it from the project directory with
+the `vehicle` environment activated.
+
+The app reads `AWS_ACCESS_KEY_ID_env` and `AWS_SECRET_ACCESS_KEY_env`; AWS CLI
+commands normally read `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` instead.
+Use the same credentials for both, since LocalStack access keys select the account.
+If the LocalStack container loses its saved state, restore the model again or
+configure LocalStack state persistence.
